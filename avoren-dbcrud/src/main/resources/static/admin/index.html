@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Role-Based CRUD Platform</title>
+  <link rel="stylesheet" href="/admin/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="hero-shell">
+      <div>
+        <p class="eyebrow">OpenClaw</p>
+        <h1>Role-Based CRUD Platform</h1>
+        <p class="muted hero-copy">Starting over the right way: a smaller, cleaner Spring Boot app built page by page. First up is durable connection management.</p>
+      </div>
+      <div class="hero-actions">
+        <button id="refresh-page" class="secondary">Refresh</button>
+      </div>
+    </header>
+
+    <nav class="top-nav">
+      <button class="nav-button active" data-panel="home">Home</button>
+      <button class="nav-button" data-panel="connections">Connections</button>
+    </nav>
+
+    <main>
+      <section class="panel active" id="panel-home">
+        <div class="grid two-up">
+          <article class="card stack">
+            <div>
+              <p class="eyebrow">Home</p>
+              <h2>What this app does</h2>
+            </div>
+            <p class="muted">This app is meant to help teams safely connect to enterprise databases, define reusable editors, and eventually manage role-based CRUD experiences without hand-building every screen.</p>
+            <ul class="checklist">
+              <li>Store reusable database connections</li>
+              <li>Control who can register connections</li>
+              <li>Control which roles are allowed to use each connection</li>
+              <li>Build the rest of the platform page by page on top of that foundation</li>
+            </ul>
+          </article>
+
+          <article class="card stack">
+            <div>
+              <p class="eyebrow">Current scope</p>
+              <h2>Connections first</h2>
+            </div>
+            <div class="notice notice-info">Everything else is intentionally out of the way for now. This pass is focused on getting connection registration, testing, persistence, and usage-role assignment right.</div>
+            <div class="tag-group">
+              <span class="tag">Spring Boot</span>
+              <span class="tag">Persistent connections</span>
+              <span class="tag">Role-gated management</span>
+              <span class="tag">SQL Server + Db2</span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-connections">
+        <div class="stack wide-gap">
+          <article class="card stack">
+            <div>
+              <p class="eyebrow">Connections</p>
+              <h2>Connection manager</h2>
+              <p class="muted">Register connection details, verify they work, and keep them around for future editor builders. Only the <code>connection_manager</code> role should be able to save new ones.</p>
+            </div>
+            <div id="connection-capability" class="notice notice-info">Loading connection permissions...</div>
+            <div id="driver-catalog" class="driver-grid"></div>
+          </article>
+
+          <div class="grid connection-layout align-start">
+            <article class="card stack">
+              <div>
+                <h3>Saved connections</h3>
+                <p class="muted">These are retained by the app so people can reuse them later when building editors.</p>
+              </div>
+              <div id="connection-list-meta" class="muted">Loading saved connections...</div>
+              <div id="connection-list" class="registry-list"></div>
+            </article>
+
+            <article class="card stack">
+              <div>
+                <h3 id="connection-form-title">New connection</h3>
+                <p class="muted">Fill out the form, test the connection, then save it once it proves it can connect.</p>
+              </div>
+              <div id="connection-auth-note" class="notice notice-info">SQL login uses username/password. Windows / integrated auth is best when the app host is configured for Kerberos/AD access to SQL Server.</div>
+
+              <div class="grid form-three-up">
+                <label>
+                  Save mode
+                  <select id="connection-form-mode">
+                    <option value="create">Create</option>
+                    <option value="update">Update</option>
+                  </select>
+                </label>
+                <label>
+                  Connection ID
+                  <input id="connection-id" type="text" placeholder="erp-prod-sqlserver" />
+                </label>
+                <label>
+                  Display name
+                  <input id="connection-name" type="text" placeholder="ERP Prod SQL Server" />
+                </label>
+                <label>
+                  Environment
+                  <input id="connection-environment" type="text" placeholder="prod" />
+                </label>
+                <label>
+                  Database type
+                  <select id="connection-driver-type"></select>
+                </label>
+                <label>
+                  Authentication mode
+                  <select id="connection-auth-mode">
+                    <option value="SQL_LOGIN">SQL login</option>
+                    <option value="WINDOWS_AUTH">Windows / integrated auth</option>
+                  </select>
+                </label>
+                <label>
+                  Driver class
+                  <input id="connection-driver-class" type="text" placeholder="com.microsoft.sqlserver.jdbc.SQLServerDriver" />
+                </label>
+                <label>
+                  Host
+                  <input id="connection-host" type="text" placeholder="sql01.internal" />
+                </label>
+                <label>
+                  Port
+                  <input id="connection-port" type="number" min="1" />
+                </label>
+                <label>
+                  Database / library
+                  <input id="connection-database" type="text" placeholder="ERP" />
+                </label>
+                <label>
+                  Username
+                  <input id="connection-username" type="text" placeholder="db_user" />
+                </label>
+                <label>
+                  Password
+                  <input id="connection-password" type="password" placeholder="password" />
+                </label>
+                <label>
+                  Secret key (optional)
+                  <input id="connection-secret-key" type="text" placeholder="secret/erp/prod/sqlserver" />
+                </label>
+              </div>
+
+              <div class="grid form-two-up">
+                <label>
+                  JDBC URL
+                  <textarea id="connection-jdbc-url" rows="4" class="code-input" spellcheck="false"></textarea>
+                </label>
+                <label>
+                  Validation query
+                  <textarea id="connection-validation-query" rows="4" class="code-input" spellcheck="false"></textarea>
+                </label>
+              </div>
+
+              <div class="grid form-two-up">
+                <label>
+                  Allowed roles to use this connection
+                  <textarea id="connection-allowed-roles" rows="4" class="code-input" spellcheck="false" placeholder="editor_builder&#10;customer-admin"></textarea>
+                </label>
+                <label>
+                  Notes
+                  <textarea id="connection-notes" rows="4" class="code-input" spellcheck="false" placeholder="What this connection is for, who owns it, special setup notes, etc."></textarea>
+                </label>
+              </div>
+
+              <label class="toggle-row"><input id="connection-enabled" type="checkbox" checked /> Enabled</label>
+
+              <div class="actions wrap-actions">
+                <button id="connection-new" class="secondary">New draft</button>
+                <button id="connection-load-selected" class="secondary">Load selected</button>
+                <button id="connection-build-url" class="secondary">Build JDBC URL</button>
+                <button id="connection-test">Test connection</button>
+                <button id="connection-save">Save connection</button>
+              </div>
+
+              <div id="connection-form-status" class="notice notice-info">Start a new draft or load a saved connection.</div>
+              <div id="connection-test-result" class="notice notice-info">Connection test output will appear here.</div>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/admin/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+spring:
+  application:
+    name: avoren-dbcrud
+  security:
+    user:
+      name: admin
+      password: change-me
+  datasource:
+    url: jdbc:h2:file:./data/avorendbcrud;MODE=PostgreSQL;DB_CLOSE_ON_EXIT=FALSE
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
+
+platform:
+  connectors:
+    enabled:
+      - sqlserver
+      - db2luw
+      - db2i
+  ai:
+    enabled: false
+  demo:
+    bootstrap: true
+    admin-username: admin
+    admin-display-name: Local Demo Admin
+    admin-email: admin@rolecrud.demo
